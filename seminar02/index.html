@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.26">
+<meta name="author" content="Михаил Курносов">
+<title>Семинар 2. Организация памяти DSP-ядер Elcore50</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<style>
+/*! Asciidoctor default stylesheet | MIT License | https://asciidoctor.org */
+/* Uncomment the following line when using as a custom stylesheet */
+/* @import "https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700"; */
+html{font-family:sans-serif;-webkit-text-size-adjust:100%}
+a{background:none}
+a:focus{outline:thin dotted}
+a:active,a:hover{outline:0}
+h1{font-size:2em;margin:.67em 0}
+b,strong{font-weight:bold}
+abbr{font-size:.9em}
+abbr[title]{cursor:help;border-bottom:1px dotted #dddddf;text-decoration:none}
+dfn{font-style:italic}
+hr{height:0}
+mark{background:#ff0;color:#000}
+code,kbd,pre,samp{font-family:monospace;font-size:1em}
+pre{white-space:pre-wrap}
+q{quotes:"\201C" "\201D" "\2018" "\2019"}
+small{font-size:80%}
+sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}
+sup{top:-.5em}
+sub{bottom:-.25em}
+img{border:0}
+svg:not(:root){overflow:hidden}
+figure{margin:0}
+audio,video{display:inline-block}
+audio:not([controls]){display:none;height:0}
+fieldset{border:1px solid silver;margin:0 2px;padding:.35em .625em .75em}
+legend{border:0;padding:0}
+button,input,select,textarea{font-family:inherit;font-size:100%;margin:0}
+button,input{line-height:normal}
+button,select{text-transform:none}
+button,html input[type=button],input[type=reset],input[type=submit]{-webkit-appearance:button;cursor:pointer}
+button[disabled],html input[disabled]{cursor:default}
+input[type=checkbox],input[type=radio]{padding:0}
+button::-moz-focus-inner,input::-moz-focus-inner{border:0;padding:0}
+textarea{overflow:auto;vertical-align:top}
+table{border-collapse:collapse;border-spacing:0}
+*,::before,::after{box-sizing:border-box}
+html,body{font-size:100%}
+body{background:#fff;color:rgba(0,0,0,.8);padding:0;margin:0;font-family:"Noto Serif","DejaVu Serif",serif;line-height:1;position:relative;cursor:auto;-moz-tab-size:4;-o-tab-size:4;tab-size:4;word-wrap:anywhere;-moz-osx-font-smoothing:grayscale;-webkit-font-smoothing:antialiased}
+a:hover{cursor:pointer}
+img,object,embed{max-width:100%;height:auto}
+object,embed{height:100%}
+img{-ms-interpolation-mode:bicubic}
+.left{float:left!important}
+.right{float:right!important}
+.text-left{text-align:left!important}
+.text-right{text-align:right!important}
+.text-center{text-align:center!important}
+.text-justify{text-align:justify!important}
+.hide{display:none}
+img,object,svg{display:inline-block;vertical-align:middle}
+textarea{height:auto;min-height:50px}
+select{width:100%}
+.subheader,.admonitionblock td.content>.title,.audioblock>.title,.exampleblock>.title,.imageblock>.title,.listingblock>.title,.literalblock>.title,.stemblock>.title,.openblock>.title,.paragraph>.title,.quoteblock>.title,table.tableblock>.title,.verseblock>.title,.videoblock>.title,.dlist>.title,.olist>.title,.ulist>.title,.qlist>.title,.hdlist>.title{line-height:1.45;color:#7a2518;font-weight:400;margin-top:0;margin-bottom:.25em}
+div,dl,dt,dd,ul,ol,li,h1,h2,h3,#toctitle,.sidebarblock>.content>.title,h4,h5,h6,pre,form,p,blockquote,th,td{margin:0;padding:0}
+a{color:#2156a5;text-decoration:underline;line-height:inherit}
+a:hover,a:focus{color:#1d4b8f}
+a img{border:0}
+p{line-height:1.6;margin-bottom:1.25em;text-rendering:optimizeLegibility}
+p aside{font-size:.875em;line-height:1.35;font-style:italic}
+h1,h2,h3,#toctitle,.sidebarblock>.content>.title,h4,h5,h6{font-family:"Open Sans","DejaVu Sans",sans-serif;font-weight:300;font-style:normal;color:#ba3925;text-rendering:optimizeLegibility;margin-top:1em;margin-bottom:.5em;line-height:1.0125em}
+h1 small,h2 small,h3 small,#toctitle small,.sidebarblock>.content>.title small,h4 small,h5 small,h6 small{font-size:60%;color:#e99b8f;line-height:0}
+h1{font-size:2.125em}
+h2{font-size:1.6875em}
+h3,#toctitle,.sidebarblock>.content>.title{font-size:1.375em}
+h4,h5{font-size:1.125em}
+h6{font-size:1em}
+hr{border:solid #dddddf;border-width:1px 0 0;clear:both;margin:1.25em 0 1.1875em}
+em,i{font-style:italic;line-height:inherit}
+strong,b{font-weight:bold;line-height:inherit}
+small{font-size:60%;line-height:inherit}
+code{font-family:"Droid Sans Mono","DejaVu Sans Mono",monospace;font-weight:400;color:rgba(0,0,0,.9)}
+ul,ol,dl{line-height:1.6;margin-bottom:1.25em;list-style-position:outside;font-family:inherit}
+ul,ol{margin-left:1.5em}
+ul li ul,ul li ol{margin-left:1.25em;margin-bottom:0}
+ul.circle{list-style-type:circle}
+ul.disc{list-style-type:disc}
+ul.square{list-style-type:square}
+ul.circle ul:not([class]),ul.disc ul:not([class]),ul.square ul:not([class]){list-style:inherit}
+ol li ul,ol li ol{margin-left:1.25em;margin-bottom:0}
+dl dt{margin-bottom:.3125em;font-weight:bold}
+dl dd{margin-bottom:1.25em}
+blockquote{margin:0 0 1.25em;padding:.5625em 1.25em 0 1.1875em;border-left:1px solid #ddd}
+blockquote,blockquote p{line-height:1.6;color:rgba(0,0,0,.85)}
+@media screen and (min-width:768px){h1,h2,h3,#toctitle,.sidebarblock>.content>.title,h4,h5,h6{line-height:1.2}
+h1{font-size:2.75em}
+h2{font-size:2.3125em}
+h3,#toctitle,.sidebarblock>.content>.title{font-size:1.6875em}
+h4{font-size:1.4375em}}
+table{background:#fff;margin-bottom:1.25em;border:1px solid #dedede;word-wrap:normal}
+table thead,table tfoot{background:#f7f8f7}
+table thead tr th,table thead tr td,table tfoot tr th,table tfoot tr td{padding:.5em .625em .625em;font-size:inherit;color:rgba(0,0,0,.8);text-align:left}
+table tr th,table tr td{padding:.5625em .625em;font-size:inherit;color:rgba(0,0,0,.8)}
+table tr.even,table tr.alt{background:#f8f8f7}
+table thead tr th,table tfoot tr th,table tbody tr td,table tr td,table tfoot tr td{line-height:1.6}
+h1,h2,h3,#toctitle,.sidebarblock>.content>.title,h4,h5,h6{line-height:1.2;word-spacing:-.05em}
+h1 strong,h2 strong,h3 strong,#toctitle strong,.sidebarblock>.content>.title strong,h4 strong,h5 strong,h6 strong{font-weight:400}
+.center{margin-left:auto;margin-right:auto}
+.stretch{width:100%}
+.clearfix::before,.clearfix::after,.float-group::before,.float-group::after{content:" ";display:table}
+.clearfix::after,.float-group::after{clear:both}
+:not(pre).nobreak{word-wrap:normal}
+:not(pre).nowrap{white-space:nowrap}
+:not(pre).pre-wrap{white-space:pre-wrap}
+:not(pre):not([class^=L])>code{font-size:.9375em;font-style:normal!important;letter-spacing:0;padding:.1em .5ex;word-spacing:-.15em;background:#f7f7f8;border-radius:4px;line-height:1.45;text-rendering:optimizeSpeed}
+pre{color:rgba(0,0,0,.9);font-family:"Droid Sans Mono","DejaVu Sans Mono",monospace;line-height:1.45;text-rendering:optimizeSpeed}
+pre code,pre pre{color:inherit;font-size:inherit;line-height:inherit}
+pre.nowrap,pre.nowrap pre{white-space:pre;word-wrap:normal}
+em em{font-style:normal}
+strong strong{font-weight:400}
+.keyseq{color:rgba(51,51,51,.8)}
+kbd{font-family:"Droid Sans Mono","DejaVu Sans Mono",monospace;display:inline-block;color:rgba(0,0,0,.8);font-size:.65em;line-height:1.45;background:#f7f7f7;border:1px solid #ccc;border-radius:3px;box-shadow:0 1px 0 rgba(0,0,0,.2),inset 0 0 0 .1em #fff;margin:0 .15em;padding:.2em .5em;vertical-align:middle;position:relative;top:-.1em;white-space:nowrap}
+.keyseq kbd:first-child{margin-left:0}
+.keyseq kbd:last-child{margin-right:0}
+.menuseq,.menuref{color:#000}
+.menuseq b:not(.caret),.menuref{font-weight:inherit}
+.menuseq{word-spacing:-.02em}
+.menuseq b.caret{font-size:1.25em;line-height:.8}
+.menuseq i.caret{font-weight:bold;text-align:center;width:.45em}
+b.button::before,b.button::after{position:relative;top:-1px;font-weight:400}
+b.button::before{content:"[";padding:0 3px 0 2px}
+b.button::after{content:"]";padding:0 2px 0 3px}
+p a>code:hover{color:rgba(0,0,0,.9)}
+#header,#content,#footnotes,#footer{width:100%;margin:0 auto;max-width:62.5em;*zoom:1;position:relative;padding-left:.9375em;padding-right:.9375em}
+#header::before,#header::after,#content::before,#content::after,#footnotes::before,#footnotes::after,#footer::before,#footer::after{content:" ";display:table}
+#header::after,#content::after,#footnotes::after,#footer::after{clear:both}
+#content{margin-top:1.25em}
+#content::before{content:none}
+#header>h1:first-child{color:rgba(0,0,0,.85);margin-top:2.25rem;margin-bottom:0}
+#header>h1:first-child+#toc{margin-top:8px;border-top:1px solid #dddddf}
+#header>h1:only-child{border-bottom:1px solid #dddddf;padding-bottom:8px}
+#header .details{border-bottom:1px solid #dddddf;line-height:1.45;padding-top:.25em;padding-bottom:.25em;padding-left:.25em;color:rgba(0,0,0,.6);display:flex;flex-flow:row wrap}
+#header .details span:first-child{margin-left:-.125em}
+#header .details span.email a{color:rgba(0,0,0,.85)}
+#header .details br{display:none}
+#header .details br+span::before{content:"\00a0\2013\00a0"}
+#header .details br+span.author::before{content:"\00a0\22c5\00a0";color:rgba(0,0,0,.85)}
+#header .details br+span#revremark::before{content:"\00a0|\00a0"}
+#header #revnumber{text-transform:capitalize}
+#header #revnumber::after{content:"\00a0"}
+#content>h1:first-child:not([class]){color:rgba(0,0,0,.85);border-bottom:1px solid #dddddf;padding-bottom:8px;margin-top:0;padding-top:1rem;margin-bottom:1.25rem}
+#toc{border-bottom:1px solid #e7e7e9;padding-bottom:.5em}
+#toc>ul{margin-left:.125em}
+#toc ul.sectlevel0>li>a{font-style:italic}
+#toc ul.sectlevel0 ul.sectlevel1{margin:.5em 0}
+#toc ul{font-family:"Open Sans","DejaVu Sans",sans-serif;list-style-type:none}
+#toc li{line-height:1.3334;margin-top:.3334em}
+#toc a{text-decoration:none}
+#toc a:active{text-decoration:underline}
+#toctitle{color:#7a2518;font-size:1.2em}
+@media screen and (min-width:768px){#toctitle{font-size:1.375em}
+body.toc2{padding-left:15em;padding-right:0}
+body.toc2 #header>h1:nth-last-child(2){border-bottom:1px solid #dddddf;padding-bottom:8px}
+#toc.toc2{margin-top:0!important;background:#f8f8f7;position:fixed;width:15em;left:0;top:0;border-right:1px solid #e7e7e9;border-top-width:0!important;border-bottom-width:0!important;z-index:1000;padding:1.25em 1em;height:100%;overflow:auto}
+#toc.toc2 #toctitle{margin-top:0;margin-bottom:.8rem;font-size:1.2em}
+#toc.toc2>ul{font-size:.9em;margin-bottom:0}
+#toc.toc2 ul ul{margin-left:0;padding-left:1em}
+#toc.toc2 ul.sectlevel0 ul.sectlevel1{padding-left:0;margin-top:.5em;margin-bottom:.5em}
+body.toc2.toc-right{padding-left:0;padding-right:15em}
+body.toc2.toc-right #toc.toc2{border-right-width:0;border-left:1px solid #e7e7e9;left:auto;right:0}}
+@media screen and (min-width:1280px){body.toc2{padding-left:20em;padding-right:0}
+#toc.toc2{width:20em}
+#toc.toc2 #toctitle{font-size:1.375em}
+#toc.toc2>ul{font-size:.95em}
+#toc.toc2 ul ul{padding-left:1.25em}
+body.toc2.toc-right{padding-left:0;padding-right:20em}}
+#content #toc{border:1px solid #e0e0dc;margin-bottom:1.25em;padding:1.25em;background:#f8f8f7;border-radius:4px}
+#content #toc>:first-child{margin-top:0}
+#content #toc>:last-child{margin-bottom:0}
+#footer{max-width:none;background:rgba(0,0,0,.8);padding:1.25em}
+#footer-text{color:hsla(0,0%,100%,.8);line-height:1.44}
+#content{margin-bottom:.625em}
+.sect1{padding-bottom:.625em}
+@media screen and (min-width:768px){#content{margin-bottom:1.25em}
+.sect1{padding-bottom:1.25em}}
+.sect1:last-child{padding-bottom:0}
+.sect1+.sect1{border-top:1px solid #e7e7e9}
+#content h1>a.anchor,h2>a.anchor,h3>a.anchor,#toctitle>a.anchor,.sidebarblock>.content>.title>a.anchor,h4>a.anchor,h5>a.anchor,h6>a.anchor{position:absolute;z-index:1001;width:1.5ex;margin-left:-1.5ex;display:block;text-decoration:none!important;visibility:hidden;text-align:center;font-weight:400}
+#content h1>a.anchor::before,h2>a.anchor::before,h3>a.anchor::before,#toctitle>a.anchor::before,.sidebarblock>.content>.title>a.anchor::before,h4>a.anchor::before,h5>a.anchor::before,h6>a.anchor::before{content:"\00A7";font-size:.85em;display:block;padding-top:.1em}
+#content h1:hover>a.anchor,#content h1>a.anchor:hover,h2:hover>a.anchor,h2>a.anchor:hover,h3:hover>a.anchor,#toctitle:hover>a.anchor,.sidebarblock>.content>.title:hover>a.anchor,h3>a.anchor:hover,#toctitle>a.anchor:hover,.sidebarblock>.content>.title>a.anchor:hover,h4:hover>a.anchor,h4>a.anchor:hover,h5:hover>a.anchor,h5>a.anchor:hover,h6:hover>a.anchor,h6>a.anchor:hover{visibility:visible}
+#content h1>a.link,h2>a.link,h3>a.link,#toctitle>a.link,.sidebarblock>.content>.title>a.link,h4>a.link,h5>a.link,h6>a.link{color:#ba3925;text-decoration:none}
+#content h1>a.link:hover,h2>a.link:hover,h3>a.link:hover,#toctitle>a.link:hover,.sidebarblock>.content>.title>a.link:hover,h4>a.link:hover,h5>a.link:hover,h6>a.link:hover{color:#a53221}
+details,.audioblock,.imageblock,.literalblock,.listingblock,.stemblock,.videoblock{margin-bottom:1.25em}
+details{margin-left:1.25rem}
+details>summary{cursor:pointer;display:block;position:relative;line-height:1.6;margin-bottom:.625rem;outline:none;-webkit-tap-highlight-color:transparent}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"";border:solid transparent;border-left:solid;border-width:.3em 0 .3em .5em;position:absolute;top:.5em;left:-1.25rem;transform:translateX(15%)}
+details[open]>summary::before{border:solid transparent;border-top:solid;border-width:.5em .3em 0;transform:translateY(15%)}
+details>summary::after{content:"";width:1.25rem;height:1em;position:absolute;top:.3em;left:-1.25rem}
+.admonitionblock td.content>.title,.audioblock>.title,.exampleblock>.title,.imageblock>.title,.listingblock>.title,.literalblock>.title,.stemblock>.title,.openblock>.title,.paragraph>.title,.quoteblock>.title,table.tableblock>.title,.verseblock>.title,.videoblock>.title,.dlist>.title,.olist>.title,.ulist>.title,.qlist>.title,.hdlist>.title{text-rendering:optimizeLegibility;text-align:left;font-family:"Noto Serif","DejaVu Serif",serif;font-size:1rem;font-style:italic}
+table.tableblock.fit-content>caption.title{white-space:nowrap;width:0}
+.paragraph.lead>p,#preamble>.sectionbody>[class=paragraph]:first-of-type p{font-size:1.21875em;line-height:1.6;color:rgba(0,0,0,.85)}
+.admonitionblock>table{border-collapse:separate;border:0;background:none;width:100%}
+.admonitionblock>table td.icon{text-align:center;width:80px}
+.admonitionblock>table td.icon img{max-width:none}
+.admonitionblock>table td.icon .title{font-weight:bold;font-family:"Open Sans","DejaVu Sans",sans-serif;text-transform:uppercase}
+.admonitionblock>table td.content{padding-left:1.125em;padding-right:1.25em;border-left:1px solid #dddddf;color:rgba(0,0,0,.6);word-wrap:anywhere}
+.admonitionblock>table td.content>:last-child>:last-child{margin-bottom:0}
+.exampleblock>.content{border:1px solid #e6e6e6;margin-bottom:1.25em;padding:1.25em;background:#fff;border-radius:4px}
+.sidebarblock{border:1px solid #dbdbd6;margin-bottom:1.25em;padding:1.25em;background:#f3f3f2;border-radius:4px}
+.sidebarblock>.content>.title{color:#7a2518;margin-top:0;text-align:center}
+.exampleblock>.content>:first-child,.sidebarblock>.content>:first-child{margin-top:0}
+.exampleblock>.content>:last-child,.exampleblock>.content>:last-child>:last-child,.exampleblock>.content .olist>ol>li:last-child>:last-child,.exampleblock>.content .ulist>ul>li:last-child>:last-child,.exampleblock>.content .qlist>ol>li:last-child>:last-child,.sidebarblock>.content>:last-child,.sidebarblock>.content>:last-child>:last-child,.sidebarblock>.content .olist>ol>li:last-child>:last-child,.sidebarblock>.content .ulist>ul>li:last-child>:last-child,.sidebarblock>.content .qlist>ol>li:last-child>:last-child{margin-bottom:0}
+.literalblock pre,.listingblock>.content>pre{border-radius:4px;overflow-x:auto;padding:1em;font-size:.8125em}
+@media screen and (min-width:768px){.literalblock pre,.listingblock>.content>pre{font-size:.90625em}}
+@media screen and (min-width:1280px){.literalblock pre,.listingblock>.content>pre{font-size:1em}}
+.literalblock pre,.listingblock>.content>pre:not(.highlight),.listingblock>.content>pre[class=highlight],.listingblock>.content>pre[class^="highlight "]{background:#f7f7f8}
+.literalblock.output pre{color:#f7f7f8;background:rgba(0,0,0,.9)}
+.listingblock>.content{position:relative}
+.listingblock pre>code{display:block}
+.listingblock code[data-lang]::before{display:none;content:attr(data-lang);position:absolute;font-size:.75em;top:.425rem;right:.5rem;line-height:1;text-transform:uppercase;color:inherit;opacity:.5}
+.listingblock:hover code[data-lang]::before{display:block}
+.listingblock.terminal pre .command::before{content:attr(data-prompt);padding-right:.5em;color:inherit;opacity:.5}
+.listingblock.terminal pre .command:not([data-prompt])::before{content:"$"}
+.listingblock pre.highlightjs{padding:0}
+.listingblock pre.highlightjs>code{padding:1em;border-radius:4px}
+.listingblock pre.prettyprint{border-width:0}
+.prettyprint{background:#f7f7f8}
+pre.prettyprint .linenums{line-height:1.45;margin-left:2em}
+pre.prettyprint li{background:none;list-style-type:inherit;padding-left:0}
+pre.prettyprint li code[data-lang]::before{opacity:1}
+pre.prettyprint li:not(:first-child) code[data-lang]::before{display:none}
+table.linenotable{border-collapse:separate;border:0;margin-bottom:0;background:none}
+table.linenotable td[class]{color:inherit;vertical-align:top;padding:0;line-height:inherit;white-space:normal}
+table.linenotable td.code{padding-left:.75em}
+table.linenotable td.linenos,pre.pygments .linenos{border-right:1px solid;opacity:.35;padding-right:.5em;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}
+pre.pygments span.linenos{display:inline-block;margin-right:.75em}
+.quoteblock{margin:0 1em 1.25em 1.5em;display:table}
+.quoteblock:not(.excerpt)>.title{margin-left:-1.5em;margin-bottom:.75em}
+.quoteblock blockquote,.quoteblock p{color:rgba(0,0,0,.85);font-size:1.15rem;line-height:1.75;word-spacing:.1em;letter-spacing:0;font-style:italic;text-align:justify}
+.quoteblock blockquote{margin:0;padding:0;border:0}
+.quoteblock blockquote::before{content:"\201c";float:left;font-size:2.75em;font-weight:bold;line-height:.6em;margin-left:-.6em;color:#7a2518;text-shadow:0 1px 2px rgba(0,0,0,.1)}
+.quoteblock blockquote>.paragraph:last-child p{margin-bottom:0}
+.quoteblock .attribution{margin-top:.75em;margin-right:.5ex;text-align:right}
+.verseblock{margin:0 1em 1.25em}
+.verseblock pre{font-family:"Open Sans","DejaVu Sans",sans-serif;font-size:1.15rem;color:rgba(0,0,0,.85);font-weight:300;text-rendering:optimizeLegibility}
+.verseblock pre strong{font-weight:400}
+.verseblock .attribution{margin-top:1.25rem;margin-left:.5ex}
+.quoteblock .attribution,.verseblock .attribution{font-size:.9375em;line-height:1.45;font-style:italic}
+.quoteblock .attribution br,.verseblock .attribution br{display:none}
+.quoteblock .attribution cite,.verseblock .attribution cite{display:block;letter-spacing:-.025em;color:rgba(0,0,0,.6)}
+.quoteblock.abstract blockquote::before,.quoteblock.excerpt blockquote::before,.quoteblock .quoteblock blockquote::before{display:none}
+.quoteblock.abstract blockquote,.quoteblock.abstract p,.quoteblock.excerpt blockquote,.quoteblock.excerpt p,.quoteblock .quoteblock blockquote,.quoteblock .quoteblock p{line-height:1.6;word-spacing:0}
+.quoteblock.abstract{margin:0 1em 1.25em;display:block}
+.quoteblock.abstract>.title{margin:0 0 .375em;font-size:1.15em;text-align:center}
+.quoteblock.excerpt>blockquote,.quoteblock .quoteblock{padding:0 0 .25em 1em;border-left:.25em solid #dddddf}
+.quoteblock.excerpt,.quoteblock .quoteblock{margin-left:0}
+.quoteblock.excerpt blockquote,.quoteblock.excerpt p,.quoteblock .quoteblock blockquote,.quoteblock .quoteblock p{color:inherit;font-size:1.0625rem}
+.quoteblock.excerpt .attribution,.quoteblock .quoteblock .attribution{color:inherit;font-size:.85rem;text-align:left;margin-right:0}
+p.tableblock:last-child{margin-bottom:0}
+td.tableblock>.content{margin-bottom:1.25em;word-wrap:anywhere}
+td.tableblock>.content>:last-child{margin-bottom:-1.25em}
+table.tableblock,th.tableblock,td.tableblock{border:0 solid #dedede}
+table.grid-all>*>tr>*{border-width:1px}
+table.grid-cols>*>tr>*{border-width:0 1px}
+table.grid-rows>*>tr>*{border-width:1px 0}
+table.frame-all{border-width:1px}
+table.frame-ends{border-width:1px 0}
+table.frame-sides{border-width:0 1px}
+table.frame-none>colgroup+*>:first-child>*,table.frame-sides>colgroup+*>:first-child>*{border-top-width:0}
+table.frame-none>:last-child>:last-child>*,table.frame-sides>:last-child>:last-child>*{border-bottom-width:0}
+table.frame-none>*>tr>:first-child,table.frame-ends>*>tr>:first-child{border-left-width:0}
+table.frame-none>*>tr>:last-child,table.frame-ends>*>tr>:last-child{border-right-width:0}
+table.stripes-all>*>tr,table.stripes-odd>*>tr:nth-of-type(odd),table.stripes-even>*>tr:nth-of-type(even),table.stripes-hover>*>tr:hover{background:#f8f8f7}
+th.halign-left,td.halign-left{text-align:left}
+th.halign-right,td.halign-right{text-align:right}
+th.halign-center,td.halign-center{text-align:center}
+th.valign-top,td.valign-top{vertical-align:top}
+th.valign-bottom,td.valign-bottom{vertical-align:bottom}
+th.valign-middle,td.valign-middle{vertical-align:middle}
+table thead th,table tfoot th{font-weight:bold}
+tbody tr th{background:#f7f8f7}
+tbody tr th,tbody tr th p,tfoot tr th,tfoot tr th p{color:rgba(0,0,0,.8);font-weight:bold}
+p.tableblock>code:only-child{background:none;padding:0}
+p.tableblock{font-size:1em}
+ol{margin-left:1.75em}
+ul li ol{margin-left:1.5em}
+dl dd{margin-left:1.125em}
+dl dd:last-child,dl dd:last-child>:last-child{margin-bottom:0}
+li p,ul dd,ol dd,.olist .olist,.ulist .ulist,.ulist .olist,.olist .ulist{margin-bottom:.625em}
+ul.checklist,ul.none,ol.none,ul.no-bullet,ol.no-bullet,ol.unnumbered,ul.unstyled,ol.unstyled{list-style-type:none}
+ul.no-bullet,ol.no-bullet,ol.unnumbered{margin-left:.625em}
+ul.unstyled,ol.unstyled{margin-left:0}
+li>p:empty:only-child::before{content:"";display:inline-block}
+ul.checklist>li>p:first-child{margin-left:-1em}
+ul.checklist>li>p:first-child>.fa-square-o:first-child,ul.checklist>li>p:first-child>.fa-check-square-o:first-child{width:1.25em;font-size:.8em;position:relative;bottom:.125em}
+ul.checklist>li>p:first-child>input[type=checkbox]:first-child{margin-right:.25em}
+ul.inline{display:flex;flex-flow:row wrap;list-style:none;margin:0 0 .625em -1.25em}
+ul.inline>li{margin-left:1.25em}
+.unstyled dl dt{font-weight:400;font-style:normal}
+ol.arabic{list-style-type:decimal}
+ol.decimal{list-style-type:decimal-leading-zero}
+ol.loweralpha{list-style-type:lower-alpha}
+ol.upperalpha{list-style-type:upper-alpha}
+ol.lowerroman{list-style-type:lower-roman}
+ol.upperroman{list-style-type:upper-roman}
+ol.lowergreek{list-style-type:lower-greek}
+.hdlist>table,.colist>table{border:0;background:none}
+.hdlist>table>tbody>tr,.colist>table>tbody>tr{background:none}
+td.hdlist1,td.hdlist2{vertical-align:top;padding:0 .625em}
+td.hdlist1{font-weight:bold;padding-bottom:1.25em}
+td.hdlist2{word-wrap:anywhere}
+.literalblock+.colist,.listingblock+.colist{margin-top:-.5em}
+.colist td:not([class]):first-child{padding:.4em .75em 0;line-height:1;vertical-align:top}
+.colist td:not([class]):first-child img{max-width:none}
+.colist td:not([class]):last-child{padding:.25em 0}
+.thumb,.th{line-height:0;display:inline-block;border:4px solid #fff;box-shadow:0 0 0 1px #ddd}
+.imageblock.left{margin:.25em .625em 1.25em 0}
+.imageblock.right{margin:.25em 0 1.25em .625em}
+.imageblock>.title{margin-bottom:0}
+.imageblock.thumb,.imageblock.th{border-width:6px}
+.imageblock.thumb>.title,.imageblock.th>.title{padding:0 .125em}
+.image.left,.image.right{margin-top:.25em;margin-bottom:.25em;display:inline-block;line-height:0}
+.image.left{margin-right:.625em}
+.image.right{margin-left:.625em}
+a.image{text-decoration:none;display:inline-block}
+a.image object{pointer-events:none}
+sup.footnote,sup.footnoteref{font-size:.875em;position:static;vertical-align:super}
+sup.footnote a,sup.footnoteref a{text-decoration:none}
+sup.footnote a:active,sup.footnoteref a:active,#footnotes .footnote a:first-of-type:active{text-decoration:underline}
+#footnotes{padding-top:.75em;padding-bottom:.75em;margin-bottom:.625em}
+#footnotes hr{width:20%;min-width:6.25em;margin:-.25em 0 .75em;border-width:1px 0 0}
+#footnotes .footnote{padding:0 .375em 0 .225em;line-height:1.3334;font-size:.875em;margin-left:1.2em;margin-bottom:.2em}
+#footnotes .footnote a:first-of-type{font-weight:bold;text-decoration:none;margin-left:-1.05em}
+#footnotes .footnote:last-of-type{margin-bottom:0}
+#content #footnotes{margin-top:-.625em;margin-bottom:0;padding:.75em 0}
+div.unbreakable{page-break-inside:avoid}
+.big{font-size:larger}
+.small{font-size:smaller}
+.underline{text-decoration:underline}
+.overline{text-decoration:overline}
+.line-through{text-decoration:line-through}
+.aqua{color:#00bfbf}
+.aqua-background{background:#00fafa}
+.black{color:#000}
+.black-background{background:#000}
+.blue{color:#0000bf}
+.blue-background{background:#0000fa}
+.fuchsia{color:#bf00bf}
+.fuchsia-background{background:#fa00fa}
+.gray{color:#606060}
+.gray-background{background:#7d7d7d}
+.green{color:#006000}
+.green-background{background:#007d00}
+.lime{color:#00bf00}
+.lime-background{background:#00fa00}
+.maroon{color:#600000}
+.maroon-background{background:#7d0000}
+.navy{color:#000060}
+.navy-background{background:#00007d}
+.olive{color:#606000}
+.olive-background{background:#7d7d00}
+.purple{color:#600060}
+.purple-background{background:#7d007d}
+.red{color:#bf0000}
+.red-background{background:#fa0000}
+.silver{color:#909090}
+.silver-background{background:#bcbcbc}
+.teal{color:#006060}
+.teal-background{background:#007d7d}
+.white{color:#bfbfbf}
+.white-background{background:#fafafa}
+.yellow{color:#bfbf00}
+.yellow-background{background:#fafa00}
+span.icon>.fa{cursor:default}
+a span.icon>.fa{cursor:inherit}
+.admonitionblock td.icon [class^="fa icon-"]{font-size:2.5em;text-shadow:1px 1px 2px rgba(0,0,0,.5);cursor:default}
+.admonitionblock td.icon .icon-note::before{content:"\f05a";color:#19407c}
+.admonitionblock td.icon .icon-tip::before{content:"\f0eb";text-shadow:1px 1px 2px rgba(155,155,0,.8);color:#111}
+.admonitionblock td.icon .icon-warning::before{content:"\f071";color:#bf6900}
+.admonitionblock td.icon .icon-caution::before{content:"\f06d";color:#bf3400}
+.admonitionblock td.icon .icon-important::before{content:"\f06a";color:#bf0000}
+.conum[data-value]{display:inline-block;color:#fff!important;background:rgba(0,0,0,.8);border-radius:50%;text-align:center;font-size:.75em;width:1.67em;height:1.67em;line-height:1.67em;font-family:"Open Sans","DejaVu Sans",sans-serif;font-style:normal;font-weight:bold}
+.conum[data-value] *{color:#fff!important}
+.conum[data-value]+b{display:none}
+.conum[data-value]::after{content:attr(data-value)}
+pre .conum[data-value]{position:relative;top:-.125em}
+b.conum *{color:inherit!important}
+.conum:not([data-value]):empty{display:none}
+dt,th.tableblock,td.content,div.footnote{text-rendering:optimizeLegibility}
+h1,h2,p,td.content,span.alt,summary{letter-spacing:-.01em}
+p strong,td.content strong,div.footnote strong{letter-spacing:-.005em}
+p,blockquote,dt,td.content,td.hdlist1,span.alt,summary{font-size:1.0625rem}
+p{margin-bottom:1.25rem}
+.sidebarblock p,.sidebarblock dt,.sidebarblock td.content,p.tableblock{font-size:1em}
+.exampleblock>.content{background:#fffef7;border-color:#e0e0dc;box-shadow:0 1px 4px #e0e0dc}
+.print-only{display:none!important}
+@page{margin:1.25cm .75cm}
+@media print{*{box-shadow:none!important;text-shadow:none!important}
+html{font-size:80%}
+a{color:inherit!important;text-decoration:underline!important}
+a.bare,a[href^="#"],a[href^="mailto:"]{text-decoration:none!important}
+a[href^="http:"]:not(.bare)::after,a[href^="https:"]:not(.bare)::after{content:"(" attr(href) ")";display:inline-block;font-size:.875em;padding-left:.25em}
+abbr[title]{border-bottom:1px dotted}
+abbr[title]::after{content:" (" attr(title) ")"}
+pre,blockquote,tr,img,object,svg{page-break-inside:avoid}
+thead{display:table-header-group}
+svg{max-width:100%}
+p,blockquote,dt,td.content{font-size:1em;orphans:3;widows:3}
+h2,h3,#toctitle,.sidebarblock>.content>.title{page-break-after:avoid}
+#header,#content,#footnotes,#footer{max-width:none}
+#toc,.sidebarblock,.exampleblock>.content{background:none!important}
+#toc{border-bottom:1px solid #dddddf!important;padding-bottom:0!important}
+body.book #header{text-align:center}
+body.book #header>h1:first-child{border:0!important;margin:2.5em 0 1em}
+body.book #header .details{border:0!important;display:block;padding:0!important}
+body.book #header .details span:first-child{margin-left:0!important}
+body.book #header .details br{display:block}
+body.book #header .details br+span::before{content:none!important}
+body.book #toc{border:0!important;text-align:left!important;padding:0!important;margin:0!important}
+body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-break-before:always}
+.listingblock code[data-lang]::before{display:block}
+#footer{padding:0 .9375em}
+.hide-on-print{display:none!important}
+.print-only{display:block!important}
+.hide-for-print{display:none!important}
+.show-for-print{display:inherit!important}}
+@media amzn-kf8,print{#header>h1:first-child{margin-top:1.25rem}
+.sect1{padding:0!important}
+.sect1+.sect1{border:0}
+#footer{background:none}
+#footer-text{color:rgba(0,0,0,.6);font-size:.9em}}
+@media amzn-kf8{#header,#content,#footnotes,#footer{padding:0}}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/styles/github.min.css">
+</head>
+<body class="article toc2 toc-left">
+<div id="header">
+<h1>Семинар 2. Организация памяти DSP-ядер Elcore50</h1>
+<div class="details">
+<span id="author" class="author">Михаил Курносов</span><br>
+<span id="email" class="email">www.mkurnosov.net</span><br>
+<span id="revdate">Ноябрь 2026</span>
+</div>
+<div id="toc" class="toc2">
+<div id="toctitle">Table of Contents</div>
+<ul class="sectlevel1">
+<li><a href="#_документация_по_архитектуре_elcore50">1. Документация по архитектуре Elcore50</a></li>
+<li><a href="#_процессорные_кластеры_снк_гиперком_у">2. Процессорные кластеры СнК Гиперком У</a></li>
+<li><a href="#_карта_физической_памяти_снк_гиперком_у">3. Карта физической памяти СнК Гиперком У</a></li>
+<li><a href="#_карта_памяти_dsp_ядер">4. Карта памяти DSP-ядер</a></li>
+<li><a href="#_организация_статической_памяти_xyram">5. Организация статической памяти XYRAM</a></li>
+<li><a href="#_отображение_секций_elf_файла_в_области_памяти_dsp_ядра">6. Отображение секций ELF-файла в области памяти DSP-ядра</a></li>
+<li><a href="#_загрузка_и_запуск_elf_файла_дрейвером_elcore50">7. Загрузка и запуск ELF-файла дрейвером elcore50</a></li>
+<li><a href="#_перехват_обращений_к_драйверу_elcore50_для_отладки">8. Перехват обращений к драйверу elcore50 для отладки</a></li>
+<li><a href="#_размещение_данных_в_памяти_xyram">9. Размещение данных в памяти XYRAM</a></li>
+<li><a href="#_режим_интерливинга_для_xyram">10. Режим интерливинга для XYRAM</a></li>
+<li><a href="#_выделение_памяти_в_xyram_через_elcorecl">11. Выделение памяти в XYRAM через ElcoreCL</a></li>
+<li><a href="#_мониторинг_событий_драйвера_elcore50_через_ftrace">12. Мониторинг событий драйвера elcore50 через ftrace</a></li>
+<li><a href="#_управдение_кеш_памятью_l2">13. Управдение кеш-памятью L2</a></li>
+</ul>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><strong>Цикл семинаров по архитектуре процессоров цифровой обработки сигналов НПЦ ЭЛВИС Elcore-50</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Материалы семинаров: <a href="https://www.mkurnosov.net/teaching/elcore50/" class="bare">https://www.mkurnosov.net/teaching/elcore50/</a></p>
+</li>
+<li>
+<p>GitHub: <a href="https://github.com/mkurnosov/elcore50_seminars_2026" class="bare">https://github.com/mkurnosov/elcore50_seminars_2026</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_документация_по_архитектуре_elcore50">1. Документация по архитектуре Elcore50</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>DSP-ядро Elcore50. Руководство программиста: <a href="https://nc2.elvees.com/index.php/s/tPMPRsqQnqNFg73" class="bare">https://nc2.elvees.com/index.php/s/tPMPRsqQnqNFg73</a></p>
+</li>
+<li>
+<p>Микросхема интегральная К1892ВМ21Я: <a href="https://support.elvees.com/go/ma-vm21ya" class="bare">https://support.elvees.com/go/ma-vm21ya</a></p>
+</li>
+<li>
+<p>Elcore50 ISA: <a href="https://nc2.elvees.com/index.php/s/iKnTegkT4krWzxx" class="bare">https://nc2.elvees.com/index.php/s/iKnTegkT4krWzxx</a></p>
+</li>
+<li>
+<p>Документация по DSP на сайте ЭЛВИС: <a href="https://support.elvees.com/docs/Instructions/Blocks/dsp/#seealso" class="bare">https://support.elvees.com/docs/Instructions/Blocks/dsp/#seealso</a></p>
+</li>
+<li>
+<p>Компилятор C/С++ для процессора сигнальной обработки ELcore-50. Руководство программиста</p>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://nc2.elvees.com/index.php/s/XZ8PsKG3KmLcSbT" class="bare">https://nc2.elvees.com/index.php/s/XZ8PsKG3KmLcSbT</a></p>
+</li>
+<li>
+<p><code>buildroot/output/build/binutils-elcore50-r_526.2023-07-12/docs</code></p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Профилирование кода на DSP-ядрах <a href="https://dist.elvees.com/elcorecl/docs/latest/user-guides/profiling.html" class="bare">https://dist.elvees.com/elcorecl/docs/latest/user-guides/profiling.html</a></p>
+</li>
+<li>
+<p>Компилятор GCC для ЭЛВИС MIPS32 (<code>buildroot/output/host/opt/toolchain-mipsel-elvees-elf32/docs/gcc-mips.overview.pdf</code>)</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_процессорные_кластеры_снк_гиперком_у">2. Процессорные кластеры СнК Гиперком У</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>Конутр общего назначения (cpu_subs)&#8201;&#8212;&#8201;ARM Cortex A53, Ethernet, DDR, PCIe, &#8230;&#8203;</p>
+</li>
+<li>
+<p>Доверенный контур (service_subs)&#8201;&#8212;&#8201;ядро RISC0</p>
+</li>
+<li>
+<p>Связной контур (sdr_subs)&#8201;&#8212;&#8201;ядро RISC1, кластер ядер DSP Elcore50</p>
+</li>
+</ul>
+</div>
+<div class="imageblock text-center text-center">
+<div class="content">
+<img src="figures/hcom_tee.png" alt="hcom tee" width="80%">
+</div>
+<div class="title">Контуры безопасности СнК Гиперком‑У</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Ядро RISC0</strong> (service_subs)&#8201;&#8212;&#8201;доверенное процессорное ядро (TEE&#8201;&#8212;&#8201;trusted execution environment, доверенный контур), предоставляет сервисы для программного обеспечения, исполняющегося в общем и связном контурах выполняет код первичного загрузчика из ROM и загружает вторичный загрузчик (QSPI, UART, SD/MMC); вторичный загрузчик: загрзука программного обеспечения для CPU, RISC1, DSP0, DSP1</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Архитектура MIPS32 LE, конвейер из 5 стадий (аналогичный
+конвейеру ядра R3000)</p>
+</li>
+<li>
+<p>Кеш-память: L1i 32 КБ, L1d 32 КБ</p>
+</li>
+<li>
+<p>Встроенная память 32 КБ ROM (кода первичного загрузчика), CRAM</p>
+</li>
+<li>
+<p>FPU, MMU c TLB</p>
+</li>
+<li>
+<p>Частота &gt;= 560 МГц</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>CPU Кластер ARM Cortex-A53</strong> (cpu_subs)&#8201;&#8212;&#8201;контур общего назначения (REE&#8201;&#8212;&#8201;rich execution environment, операционная система общего назначения)</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Архитектура ARMv8-A: 64-bit, 8-stage pipelined processor with 2-way superscalar, in-order execution pipeline, branch predictor, NEON SIMD 128b vector registers</p>
+</li>
+<li>
+<p>4 ядра, частота 1.2 ГГц</p>
+</li>
+<li>
+<p>Кеш-память: L1i 32 КБ, L1d 32 КБ, L2 1 МБ общий для 4 ядер, 64B cache line</p>
+</li>
+<li>
+<p>HugePages: <code>/sys/kernel/mm/hugepages</code>: 1GB, 2MB, 32MB, 64KB</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>Ядро RISC1</strong> (связной контур, sdr_subs)&#8201;&#8212;&#8201;ядро связного контура</p>
+</li>
+<li>
+<p><strong>Кластер DSP-ядер</strong> (связной контур, sdr_subs)&#8201;&#8212;&#8201;нейросетевой акселератор c оптимизацией для сигнатурного анализа и обработки сигналов</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Ядра DSP0 и DSP1, 32-битное адресное пространство</p>
+</li>
+<li>
+<p>Типы данных: Int8, Int16, Int32, Int64, FP16, FP32, FP64</p>
+</li>
+<li>
+<p>Кеш-память L0, L1</p>
+</li>
+<li>
+<p>Настраиваемая кеш-память L2 до 512 КБ (часть XYRAM), поле CacheVolume регистра L2CTRL</p>
+</li>
+<li>
+<p>Внутренняя память данных XYRAM 512 КБ, состоит из двух групп банков, к которым можно обращаться в блочном и интерлив режимах; 128 байт/такт</p>
+</li>
+<li>
+<p>Внутренняя память программ PRAM 64 КБ</p>
+</li>
+<li>
+<p>Ядро напрямую читает/пишет память DDR в пределах 4 ГБ (32 бита), для трансляции виртуальных 32-битных адресов в 41-битные физические используется VMMU, 16 байт/такт</p>
+</li>
+<li>
+<p>Контроллер VDMA поддерживает 64-битную адресацию и позволяет копировать массивы данных между DDR4 (в том числе за пределами первых 4 ГБ) и внутренней памятью ядра (PRAM и XYRAM) без участия конвейера DSP, 16 байт/такт</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>Кеш инструкций L0I$</strong> (L0IC, IWB – Instruction Words Buffer)&#8201;&#8212;&#8201;буфер связывающий две части конвейера. Является конечным пунктом назначения для механизма предвыборки инструкций из PRAM или L1I$ и начальным пунктом для исполнительной части конвейера. Имеет объем 8 строк по 32 байта (256 бит, максимум 8 VLIW-пакетов).</p>
+</div>
+<div class="paragraph">
+<p><strong>Кеш инструкций L1I$</strong>&#8201;&#8212;&#8201;16КБ, 4 канала, размер строки 64 байта.</p>
+</div>
+<div class="paragraph">
+<p><strong>Кеш данных L0D$</strong>&#8201;&#8212;&#8201;скалярный канал, 4 КБ, размер строки 32 байта.</p>
+</div>
+<div class="paragraph">
+<p><strong>Кеш данных L1D$</strong>&#8201;&#8212;&#8201;16KБ, размер строки 64 байта.</p>
+</div>
+<div class="imageblock text-center text-center">
+<div class="content">
+<img src="figures/dsp.png" alt="dsp" width="70%">
+</div>
+<div class="title">Структурная организация DSP ядра Elcore50</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>IFE&#8201;&#8212;&#8201;блок выборки VLIW инструкций из L0I$ (выполняет предвыборку
+и поддерживает аппаратные DO циклы).</p>
+</li>
+<li>
+<p>PDC&#8201;&#8212;&#8201;блок декодеров VLIW инструкций</p>
+</li>
+<li>
+<p>FBU&#8201;&#8212;&#8201;блок выполнения скалярных операций над 1-8 байтами, до 4-х инструкций за такт</p>
+</li>
+<li>
+<p>EVX – блок, выполняющий векторные и матричные операции, SIMD из 8-и
+секций с обработкой до 8-и байт в каждой (до 4 инструкций за такт), оперирует 512-разрядными векторами данных.</p>
+</li>
+<li>
+<p>LSE (Load-Store Engine) – блок, выполняющий скалярные пересылки с памятью.</p>
+</li>
+<li>
+<p>VLSE (Vector Load-Store Engine) – блок, выполняющий векторные пересылки с памятью, в том числе векторно-индексные операции с локальной памятью XYRAM.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>DSP-ядро Elcore-50 работает в виртуальном адресном пространстве. Адресация программ и обращения к данным осуществляются по 32-битным адресам. Трансляция виртуальных адресов в физические выполняется с помощью устройства управления памятью VMMU (настраивается дрейвером).</p>
+</div>
+<div class="paragraph">
+<p>Обращения к памяти программ PRAM выполняются по 128-разрядной шине, а к памяти данных – по двум 512-разрядным шинам X и Y.</p>
+</div>
+<div class="paragraph">
+<p>В случае, если при очередном обращении требуемые данные не обнаруживаются в кэш-памяти первого уровня, выполняется обращение к кэш-памяти второго уровня L2$, а если их нет и там, то через когерентный интерфейс М АСЕ выполняется обращение во внешнюю память.</p>
+</div>
+<div class="paragraph">
+<p>Данные, содержащиеся во внутренней статической памяти PRAM и XYRAM, не кэшируются!</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_карта_физической_памяти_снк_гиперком_у">3. Карта физической памяти СнК Гиперком У</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>Длина физического адреса 40 бит (диапазон для адресации 1ТБ)</p>
+</li>
+</ul>
+</div>
+<div class="imageblock text-center text-center">
+<div class="content">
+<img src="figures/memmap.png" alt="memmap" width="75%">
+</div>
+<div class="title">Карта физической памяти СнК Гиперком У</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>DDR Low (2 ГБ)&#8201;&#8212;&#8201;нижняя область внешней динамической памяти, 2 ГБ</p>
+</li>
+<li>
+<p>DDR High (32 ГБ)&#8201;&#8212;&#8201;верхняя область внешней памяти (аппаратно поддерживается до 16 ГБ RAM)</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Карта физической памяти Linux (<code>/proc/iomem</code>):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">$ cat /proc/iomem
+00000000-0000ffff : 0.spram spram@0
+01100000-0110ffff : GICD
+01180000-011fffff : GICR
+01280000-0128ffff : mali-v500-rsrc
+01300000-0130ffff : 1300000.dp dp@1300000
+01610000-0161ffff : 1610000.gpio gpio@1610000
+01710000-0171ffff : 1710000.i2c i2c@1710000
+01740000-0174ffff : 1740000.i2s i2s@1740000
+01750000-0175001f : serial
+01780000-0178ffff : 1780000.gpio gpio@1780000
+01940000-0197ffff : 1940000.interrupt-controller interrupt-controller@1940000
+01980000-019bffff : 1980000.elcore elcore@1980000
+01a00000-01a007ff : 2000000.pcie apb
+01c80000-01cbffff : 1c80000.elcore elcore@1c80000
+02000000-022fffff : 2000000.pcie dbi
+02300000-0237ffff : 2000000.pcie atu
+03000000-031fffff : 1980000.elcore elcore@1980000
+03200000-033fffff : 1c80000.elcore elcore@1c80000
+10000000-10007fff : dwc3@10000000
+  10000000-10007fff : xhci-hcd.0.auto dwc3@10000000
+1000c100-100fffff : 10000000.dwc3 dwc3@10000000
+10100000-10107fff : dwc3@10100000
+  10100000-10107fff : xhci-hcd.1.auto dwc3@10100000
+1010c100-101fffff : 10100000.dwc3 dwc3@10100000
+10220000-1022ffff : 10220000.sdhci0 sdhci0@10220000
+10230000-1023ffff : 10230000.sdhci1 sdhci1@10230000
+1f050000-1f050fff : 1f050000.pvt pvt@1f050000
+1f0a1308-1f0a130b : 1f0a130c.gpio-controller dirout
+1f0a130c-1f0a130f : 1f0a130c.gpio-controller dat
+1f0b1308-1f0b130b : 1f0b130c.gpio-controller dirout
+1f0b130c-1f0b130f : 1f0b130c.gpio-controller dat
+1ff00000-1ff0ffff : 1ff00000.spi spi@1ff00000
+60000000-6fffffff : 2000000.pcie config
+400000000-4efffffff : pcie@2000000
+  400000000-40000ffff : 0000:00:00.0
+  400010000-400010fff : 0000:00:00.0
+  400011000-400011fff : 0000:00:00.0
+890000000-96fffffff : System RAM
+  892410000-89344ffff : Kernel code
+  893450000-8938effff : reserved
+  8938f0000-893b6ffff : Kernel data
+  893c00000-8a3bfffff : reserved
+  8ceb0b000-8ceb18fff : reserved
+  8fbfff000-8ffffefff : reserved
+  96b940000-96f7fffff : reserved
+  96f837000-96f837fff : reserved
+  96f838000-96f8a3fff : reserved
+  96f8a5000-96f8a7fff : reserved
+  96f8a8000-96f8b8fff : reserved
+  96f8b9000-96fffffff : reserved</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>System RAM</code>&#8201;&#8212;&#8201;диапазоны DDR-памяти, доступные Linux</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Ядро получает информацию о диапазонах адресов из DeviceTree Blob (DTB)&#8201;&#8212;&#8201;файла с описанием СнК:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">$ cat buildroot/dl/linux/git/arch/arm64/boot/dts/elvees/mcom03r.dtsi
+...
+		elcores {
+			compatible = "elvees,elcore50-bus", "simple-bus";
+			#address-cells = &lt;2&gt;;
+			#size-cells = &lt;2&gt;;
+			ranges;
+
+			elcore0: elcore@1980000 {
+				compatible = "elvees,elcore50";
+				reg = &lt;0 0x1980000 0 0x40000&gt;,
+				      &lt;0 0x3000000 0 0x200000&gt;;
+				interrupt-parent = &lt;&amp;qlic1&gt;;
+				interrupts = &lt;16&gt;, &lt;17&gt;, &lt;18&gt;, &lt;19&gt;, &lt;20&gt;;
+				resets = &lt;&amp;sdr_reset SDR_RST_DSP0&gt;,
+					 &lt;&amp;sdr_reset SDR_RST_EXT_ICT&gt;,
+					 &lt;&amp;sdr_reset SDR_RST_BBD_ICT&gt;,
+					 &lt;&amp;sdr_reset SDR_RST_PCI_ICT&gt;;
+				clocks = &lt;&amp;sdr_clocks CLK_SDR_GATE_DSP0&gt;,
+					 &lt;&amp;sdr_clocks CLK_SDR_UCG0_CFG&gt;,
+					 &lt;&amp;sdr_clocks CLK_SDR_UCG0_EXT&gt;,
+					 &lt;&amp;sdr_clocks CLK_SDR_UCG0_INT&gt;,
+					 &lt;&amp;sdr_clocks CLK_SDR_UCG0_PCI&gt;;
+				clock-names = "main_clk", "clk_cfg", "ext_clk",
+					      "int_clk", "pci_clk";
+				operating-points-v2 = &lt;&amp;dsp_opp_table&gt;;
+				power-domains = &lt;&amp;sdr_clocks&gt;;
+			};
+...</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_карта_памяти_dsp_ядер">4. Карта памяти DSP-ядер</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>Длина физического адреса ядер Elcore50 составляет 32 бита (диапазон для адресации 4 ГБ)</p>
+</li>
+<li>
+<p>Адресация словами по 32 бита</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Область накристальной памяти (XYRAM 512 KB, PRAM 64 KB):</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>BASE0</code>: <code>0x02E0_0000&#8201;&#8212;&#8201;0x02FF_FFFF</code> (2 МБ)&#8201;&#8212;&#8201;внутренний базовый адрес локальной памяти DSP, DSP_LOCAL_XYRAM + PRAM (не зависит от номера DSP)</p>
+</li>
+<li>
+<p><code>0x0300_0000&#8201;&#8212;&#8201;0x031F_FFFF</code> (2 МБ)&#8201;&#8212;&#8201;cистемный базовый адрес локальной памяти DSP0, начало DSP0_XYRAM + PRAM</p>
+</li>
+<li>
+<p><code>0x0320_0000&#8201;&#8212;&#8201;0x033F_FFFF</code> (2 МБ)&#8201;&#8212;&#8201;cистемный базовый адрес локальной памяти DSP1, начало DSP1_XYRAM + PRAM</p>
+</li>
+<li>
+<p><code>BASER</code>: <code>0x0280_0000</code>&#8201;&#8212;&#8201;внутренний базовый адрес регистров DSP</p>
+</li>
+</ul>
+</div>
+<div class="imageblock text-center text-center">
+<div class="content">
+<img src="figures/dsp_memmap.png" alt="dsp memmap" width="70%">
+</div>
+<div class="title">Диапазоны адресов в памяти DSP</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>0x000_0280_0000 - 0x000_0283_FFFF</code>&#8201;&#8212;&#8201;локальные регистры DSP. Каждый DSP считает себя DSP0 и видит свои регистры по этим адресам.</p>
+</li>
+<li>
+<p><code>0x000_02E0_0000 - 0x000_02EF_FFFF</code>&#8201;&#8212;&#8201;память XYRAM локально для каждого из DSP. Каждый DSP считает себя DSP0 и видит свою XYRAM по этим адресам.</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>0x000_02E0_0000&#8201;&#8212;&#8201;0x000_02E7_FFFF</code>&#8201;&#8212;&#8201;XYRAM, 512KB, блочный режим</p>
+</li>
+<li>
+<p><code>0x000_02E8_0000&#8201;&#8212;&#8201;0x000_02EF_FFFF</code>&#8201;&#8212;&#8201;XYRAM, 512KB, интерлив режим</p>
+</li>
+<li>
+<p><code>0x000_02F0_0000&#8201;&#8212;&#8201;0x000_02F0_FFFF</code>&#8201;&#8212;&#8201;PRAM, 64KB</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><code>0x000_0300_0000 - 0x000_030F_FFFF</code>&#8201;&#8212;&#8201;XYRAM DSP0</p>
+</li>
+<li>
+<p><code>0x000_0310_0000 - 0x000_0310_FFFF</code>&#8201;&#8212;&#8201;PRAM DSP0</p>
+</li>
+<li>
+<p><code>0x000_0320_0000 - 0x000_032F_FFFF</code>&#8201;&#8212;&#8201;XYRAM DSP1</p>
+</li>
+<li>
+<p><code>0x000_0330_0000 - 0x000_0330_FFFF</code>&#8201;&#8212;&#8201;PRAM DSP1</p>
+</li>
+<li>
+<p><code>0x000_0198_0000 - 0x000_019B_FFFF</code>&#8201;&#8212;&#8201;регистры DSP0</p>
+</li>
+<li>
+<p><code>0x000_01C8_0000 - 0x000_01CB_FFFF</code>&#8201;&#8212;&#8201;регистры DSP1</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_организация_статической_памяти_xyram">5. Организация статической памяти XYRAM</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Внутренняя память XYRAM имеет объем 512 Кбайт и состоит из 32 банков по 16 КБ. Каждый банк содержит 4096 слов по 32 бита. Независимые банки обеспечивают параллельный доступ к данным со стороны векторных вычислителей, скалярного ядра и контроллера VDMA.</p>
+</div>
+<div class="paragraph">
+<p><strong>Блочный режим</strong> (block, linear mode)&#8201;&#8212;&#8201;адресное пространство делится на крупные непрерывные диапазоны, каждый из которых целиком закреплён за своим физическим банком памяти. Подходит, если вы вручную раскладываете разные массивы данных (например, входной буфер X, коэффициенты Y и выходной буфер) по разным банкам. Тогда DSP может за один такт одновременно читать из одного банка и писать в другой без конфликтов доступа. Проблемная ситуация&#8201;&#8212;&#8201;при последовательной векторной или потоковой обработке одного большого массива все соседние элементы попадают в один и тот же банк, что вызывает задержки при одновременных обращениях.</p>
+</div>
+<div class="paragraph">
+<p><strong>Интерлив-режим</strong> (interleaved mode)&#8201;&#8212;&#8201;последовательные адреса (с заданным шагом в размер машинного слова) циклически распределяются по всем доступным банкам: слово 0 в банк 0, слово 1&#8201;&#8212;&#8201;в банк 1, и т.д. Подходит для линейного потокового чтения/записи больших массивов (векторные операции, работа VDMA). Сложнее гарантировать полное отсутствие конфликтов при доступе с нестандартным шагом.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_отображение_секций_elf_файла_в_области_памяти_dsp_ядра">6. Отображение секций ELF-файла в области памяти DSP-ядра</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Ниже приведен пример программы для elcore50, в которой определены переменные и константы с различными типами хранения (C99 storage duration): глобальные переменные, автоматические (стековые), динамически выделяемые (в куче).</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">// dspmem.c
+
+// Константы (.rodata)
+const int ELEMS_MAX = 1000;
+
+// Инициализированные переменные (.data)
+int DynamicLimit = 300;
+float Speed[ELEMS_MAX] = {99.0};
+
+// Неинициализированные переменные (.bss)
+int CurLimit;
+float Force[ELEMS_MAX];
+
+int main(int argc, char* argv[])
+{
+    // Автоматические объекты (stack)
+    int v[32];
+
+    // Статические переменные (.data)
+    static int RefCounter = 1;
+
+    // Динамическое выделение памяти в куче (heap)
+    int *ptr = malloc(sizeof(int) * 100);
+    if (ptr == NULL) {
+        printf("malloc failed\n");
+    }
+
+    printf("=== .text\n");
+    printf("main:         %p\n", &amp;main);
+    printf("=== .rodata\n");
+    printf("ELEMS:        %p\n", &amp;ELEMS_MAX);
+    printf("=== .data\n");
+    printf("DynamicLimit: %p\n", &amp;DynamicLimit);
+    printf("Speed:        %p\n", &amp;Speed[0]);
+    printf("RefCounter:   %p\n", &amp;RefCounter);
+    printf("=== .bss\n");
+    printf("CurLimit:     %p\n", &amp;CurLimit);
+    printf("Force:        %p\n", &amp;Force[0]);
+    printf("=== Stack\n");
+    printf("v:            %p\n", &amp;v[0]);
+    printf("=== Heap\n");
+    printf("ptr:          %p\n", ptr);
+
+    return 0;
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Скомпилируем файл с <code>-O0</code> для elcore50 и выведем список секций ELF-файла утилитой <code>elcore-elvis-elf-objdump</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">$ buildroot/output/host/opt/toolchain-elcore50/bin/elcore-elvis-elf-objdump -h build/dspmem
+
+build/dspmem:     file format elf32-elcore
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .text         00018ee0  20000000  20000000  00001000  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .eh_frame     00000214  20018ee0  20018ee0  00019ee0  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  2 .data         00002818  20019100  20019100  0001a100  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .bss          000011f4  2001b918  2001b918  0001c918  2**2
+                  ALLOC
+  4 .heap         010034f4  2001cb0c  2001cb0c  0001c918  2**0
+                  ALLOC</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Компоновщик сформировал 5 секций, адреса которых вне области накристальной памяти:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>.text</code>: <code>0x20000000 – 0x20018ee0</code>, 99.7 KB</p>
+</li>
+<li>
+<p><code>.eh_frame</code>: <code>0x20018ee0 – 0x200190f4</code>, 532 B, unwind info</p>
+</li>
+<li>
+<p><code>.data</code>: <code>0x20019100 – 0x2001b918</code>, 10 KB</p>
+</li>
+<li>
+<p><code>.bss</code>: <code>0x2001b918 – 0x2001cb0c</code>, 4.5 KB</p>
+</li>
+<li>
+<p><code>.heap</code>: <code>0x2001cb0c – 0x21020000</code>, 16 MB</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Утилитой <code>elcore-elvis-elf-readelf</code> выведем сегменты ELF-файла, которые загружаются в память при запуске файла:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">$ buildroot/output/host/opt/toolchain-elcore50/bin/elcore-elvis-elf-readelf -l build/dspmem
+
+Elf file type is EXEC (Executable file)
+Entry point 0x20000000
+There are 1 program headers, starting at offset 52
+
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  LOAD           0x001000 0x20000000 0x20000000 0x1b918 0x1020000 RWE 0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .text .eh_frame .data .bss .heap</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Один сегмент 110 KB (включает 5 секций) загружается в память, адрес загрузки <code>0x2000_0000</code>.</p>
+</div>
+<div class="paragraph">
+<p>Распределение символов (переменных) по секциям:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">$ buildroot/output/host/opt/toolchain-elcore50/bin/elcore-elvis-elf-objdump --syms build/dspmem
+
+build/dspmem:     file format elf32-elcore
+SYMBOL TABLE:
+
+200000d8 g     F .text	00000240 _main
+2001a970 g     O .data	00000004 _ELEMS_MAX
+20019104 g     O .data	00000004 _DynamicLimit
+20019108 g     O .data	00000fa0 _Speed
+2001a0a8 l     O .data	00000004 _main.RefCounter
+2001ba50 g     O .bss	00000fa0 _Force
+2001c9f0 g     O .bss	00000004 _CurLimit
+21020000 g       .heap	00000000 ___stack</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Адреса, которые выводит программа при выполнении на DSP:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">$ elcorecl-run -e dspmem --core=0
+
+=== .text
+main:         0x200000d8
+=== .rodata
+ELEMS:        0x2001a970
+=== .data
+DynamicLimit: 0x20019104
+Speed:        0x20019108
+RefCounter:   0x2001a0a8
+=== .bss
+CurLimit:     0x2001c9f0
+Force:        0x2001ba50
+=== Stack
+v:            0x2101ff1c
+=== Heap
+ptr:          0x200202a8</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Вершина стека (<code>0x21020000</code>)&#8201;&#8212;&#8201;это верхняя граница кучи, стек растёт вниз&#8201;&#8212;&#8201;от старших адресов памяти к младшим (к началу кучи).</p>
+</li>
+<li>
+<p>Куча и стек делят один диапазон адресов</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Скрипт компоновщика (линкера):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">$ cat buildroot/output/host/opt/toolchain-elcore50/elcore-elvis-elf/lib/dsp.ld
+
+ENTRY(___start)
+OUTPUT_ARCH("elcore32")
+
+SECTIONS {
+ . = 0x20000000;
+
+ .text :
+  {
+    *.*(.text);
+    . = ALIGN (32 / 8);
+  }
+
+ .eh_frame :
+  {
+    ___eh_frame_start = . ;
+    *.*(.eh_frame);
+    . = ALIGN (32 / 8);
+  }
+  ___eh_frame_end = . ;
+
+ .data :
+  {
+    *.*(.data);
+  /* Constructor and destructor tables are in ROM.  */
+     ___CTOR_LIST__ = .;
+     KEEP (*(.ctors .ctors.*))
+     ___CTOR_END__ = .;
+     ___DTOR_LIST__ = .;
+     KEEP (*(.dtors dtors.*))
+     ___DTOR_END__ = .;
+    *.*(.rodata .rodata.*);
+    *.*(.data.rel .data.rel.*);
+    . = ALIGN (32 / 8);
+  }
+
+ .bss :
+  {
+    ___bss_start = . ;
+    *(.sbss)
+    *(.bss .bss.*);
+    . = ALIGN (32 / 8);
+  }
+  ___bss_end = . ;
+
+ .heap :
+  {
+	. = ALIGN(0x10000);
+    PROVIDE(__end = .);
+  . += 0x1000000;
+	. = ALIGN(0x10000);
+    PROVIDE(___stack = .);
+  }
+ }</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Куча 16 MB</p>
+</li>
+<li>
+<p>PRAM не используется</p>
+</li>
+<li>
+<p>XYRAM не используется</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_загрузка_и_запуск_elf_файла_дрейвером_elcore50">7. Загрузка и запуск ELF-файла дрейвером elcore50</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>На хост-процессоре ARM для запуска задания (ELF) на DSP используется три библиотеки (ElcoreCL, elcore-runtime, elcore) и драйвер elcore50 (<a href="https://dist.elvees.com/elcorecl/docs/1.1/html/components/elcore50.html" class="bare">https://dist.elvees.com/elcorecl/docs/1.1/html/components/elcore50.html</a>).</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>При вызове <code>eclCreateProgramWithBinary()</code>:</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Выполняется обращение к библиотеки <code>elcore</code> для загрузки ELF файла; выполняется анализ его секций и сегментов, отыскиваются: entry point, stack top, kernels (функции).</p>
+</li>
+<li>
+<p>Для DSP создается описание задания (ElcoreJobDesc) со списком сегментов ELF-файла</p>
+</li>
+<li>
+<p>Для сегментов выделяется память на стороне хоста (posix_memalign) и копируется содержимое из ELF</p>
+</li>
+<li>
+<p>Выделенные области памяти из адресного пространства хоста отображаются в память DSP: <code>ioctl(ELCORE50_IOC_CREATE_BUFFER)</code>, <code>ioctl(ELCORE50_IOC_CREATE_MAPPER)</code>.</p>
+</li>
+<li>
+<p>Создается задание <code>ioctl(ELCORE50_IOC_CREATE_JOB)</code></p>
+</li>
+<li>
+<p>Задание ставится в очередь: <code>ioctl(ELCORE50_IOC_ENQUEUE_JOB)</code></p>
+</li>
+<li>
+<p>Выполняется ожидание завершения постановки в очередь: <code>poll(fd)</code> + <code>ioctl(ELCORE50_IOC_GET_JOB_STATUS)</code></p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p><code>eclCreateKernel</code>&#8201;&#8212;&#8201;находит функцию в таблице символов ELF</p>
+</li>
+<li>
+<p><code>eclEnqueueNDRangeKernel</code>&#8201;&#8212;&#8201;запускает на DSP функцию, асинхронное выполнение, <code>ioctl(ELCORE50_IOC_ENQUEUE_JOB)</code></p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_перехват_обращений_к_драйверу_elcore50_для_отладки">8. Перехват обращений к драйверу elcore50 для отладки</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Перехватим обращения к драйверу elcore50 (<code>ioctl(ELCORE50_IOC_CREATE_JOB)</code>) и для определения диапазонов адресов отображаемых в адресное пространство DSP для сегментов ELF-файла.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">$ LD_PRELOAD=./hook.so ./ecl-example
+elcore devices: 2
+[HOOK] ioctl(fd=3, req=0x80086507 CREATE_JOB, arg=0x559de7da90)
+stack vaddr 0x21020000
+hugepages 1
+ELF section   0, start 0x20000000 size 18874368, type DATA
+DSP result: 4071163044</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Для сегмента из ELF-файла выделена память и отображена в адресное пространство DSP начиная с адреса 0x20000000. Адрес верршины стека 0x21020000.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_размещение_данных_в_памяти_xyram">9. Размещение данных в памяти XYRAM</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>В скрипте для компоновщика <code>dsp.ld</code> опишем секцию <code>.xyram</code> с начальным адресом <code>XYRAM_START=0x2E00000</code>&#8201;&#8212;&#8201;диапазон адресов памяти XYRAM (блочный режим).</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">cat dsp.ld
+ENTRY(___start)
+OUTPUT_ARCH("elcore32")
+
+SECTIONS {
+ . = XYRAM_START;
+ .xyram :
+ {
+   *.*(.xyram);
+ }
+ . = PRAM_START;
+ .pram :
+  {
+   *.*(.pram);
+  }
+
+ . = 0x20000000;
+ .text :
+  {
+    *.*(.text);
+    . = ALIGN (32 / 8);
+  }
+
+...</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>В секции <code>.xyram</code> разместим массив размером 512KB.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">enum {
+    XYRAM_ELEMS_MAX = (512 * 1024) / sizeof(uint32_t)
+};
+
+volatile float xyram_data[XYRAM_ELEMS_MAX] __attribute__((section(".xyram")));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>При помощи библиотеки <code>dsplib</code> реализуем суммирование двух векторов c элементами типа <code>float</code>, которые размещены в XYRAM. Результат запишем в выходной вектор в XYRAM. В функции <code>add_fl</code> используются векторные операции чтение и записи XYRAM.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">void test_xyram()
+{
+    int size = 512;
+    uint32_t tic_count[2], instruction_count[2];
+
+    disable_l2_cache();
+    float *src0 = (float *)xyram_data;
+    float *src1 = src0 + size;
+    float *dst = src1 + size;
+
+    init_vec(src0, size);
+    init_vec(src1, size);
+    for (int i = 0; i &lt; 5; ++i) {
+        count_tics(tic_count, instruction_count);
+        add_fl(src0, src1, dst, size);
+        count_tics(&amp;tic_count[1], &amp;instruction_count[1]);
+        printf("XYRAM %d: tics=%10u, inst=%10u\n", i, tic_count[1] - tic_count[0], instruction_count[1] - instruction_count[0]);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Создаим второй массив <code>ddr_data</code> во внешней памяти DDR4 и сраним время выполнения функции <code>add_fl</code> при работе с векторами в памяти разных типов.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">XYRAM 0: tics=       144, inst=        80
+XYRAM 1: tics=       509, inst=        79
+XYRAM 2: tics=       412, inst=        79
+XYRAM 3: tics=       418, inst=        79
+XYRAM 4: tics=       417, inst=        79
+DDR   0: tics=       329, inst=        80
+DDR   1: tics=      1631, inst=        79
+DDR   2: tics=      1372, inst=        79
+DDR   3: tics=      1361, inst=        79
+DDR   4: tics=      1311, inst=        79</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_режим_интерливинга_для_xyram">10. Режим интерливинга для XYRAM</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>Диапазон адресов для интерлив режима работы XYRAM: <code>0x000_02E8_0000&#8201;&#8212;&#8201;0x000_02EF_FFFF</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Изменим в скрипте компоновщика <code>dsp.ld</code> стартовый адрес размещения секции <code>.xyram</code> на <code>0x000_02E8_0000</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">XYRAM 0: tics=        90, inst=        80
+XYRAM 1: tics=       524, inst=        79
+XYRAM 2: tics=       532, inst=        79
+XYRAM 3: tics=       379, inst=        79
+XYRAM 4: tics=       378, inst=        79
+DDR   0: tics=       330, inst=        80
+DDR   1: tics=      1517, inst=        79
+DDR   2: tics=      1318, inst=        79
+DDR   3: tics=      1280, inst=        79
+DDR   4: tics=      1404, inst=        79</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>В <strong>линейном режиме</strong> память XYRAM разделена на две группы по 16 банков:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Банки 0–15 занимают адресное пространство <code>0x00000&#8201;&#8212;&#8201;0x3FFFF</code>.</p>
+</li>
+<li>
+<p>Банки 16–31 занимают адресное пространство <code>0x40000&#8201;&#8212;&#8201;0x7FFFF</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Каждое следующее 32-битное слово (4 байта) переходит в следующий банк. После банка 15 распределение снова начинается с банка 0. Чередование между 16 банками. Банки 16–31 работают аналогично, но находятся в другой половине адресного пространства. Шаг между адресами одного банка 64 байта.</p>
+</div>
+<div class="paragraph">
+<p>В <strong>режиме Interleave</strong> все 32 банка участвуют в чередовании адресов. Главная идея интерливинга — повысить производительность при последовательном доступе к памяти. Можно использовать параллельную работу банков. Шаг между адресами одного банка 128 байт.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_выделение_памяти_в_xyram_через_elcorecl">11. Выделение памяти в XYRAM через ElcoreCL</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Для демо-ядра:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">void test_kernel(uint32_t addr0, uint32_t addr1, uint32_t addr2, uint32_t *out)</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Запрашиваем выделение памяти в XYRAM для аргументов (указателей) <code>addr0</code>, <code>addr1</code>, <code>addr2</code>, аргумент <code>out</code>&#8201;&#8212;&#8201;указать на буфер в DDR-памяти.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-c hljs" data-lang="c">    // Выделяем память для выходного буфера out и отображаем его в память DSP
+    const int nargs = 3;
+    size_t args_size = nargs * sizeof(uint32_t);
+    const int page_size = getpagesize();
+    size_t size_aligned = ((args_size + page_size - 1) / page_size) * page_size;
+    uint32_t *args_addr;
+    posix_memalign((void **)&amp;args_addr, page_size, size_aligned);
+    ecl_mem args_mem = eclCreateBuffer(context, ECL_MEM_USE_HOST_PTR, size_aligned, args_addr, &amp;ret);
+    // ioctl: ELCORE50_IOC_CREATE_BUFFER, ELCORE50_IOC_CREATE_MAPPER
+
+    // Выделяем в XYRAM память для трёх аргументов
+    size_t sizes[nargs] = {1 * 1024, 1 * 1024, 1 * 1024};
+    for (int i = 0; i &lt; nargs; i++)
+        eclSetKernelArgELcoreLocalMem(kernel, i, sizes[i]);
+    // Устанавливаем память для аргумента out
+    eclSetKernelArgELcoreMem(kernel, nargs, args_mem);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>После выполнения ядра читаем выходной буфер:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-с hljs" data-lang="с">    eclEnqueueMapBuffer(command_queue, args_mem, ECL_TRUE, ECL_MAP_READ, 0, args_size, 0, NULL, NULL, &amp;ret);
+
+    printf("DSP results: 0x%x 0x%x 0x%x\n", args_addr[0], args_addr[1], args_addr[2]);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Результаты выполнения:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">core id: 0
+kernel arg0:      0x02e80000
+kernel arg1:      0x02ec0000
+kernel arg2:      0x02e80400
+kernel out:       0x00200000
+kernel malloc(1): 0x20020250
+kernel sbrk:      0x20021000
+elcore devices: 2
+[HOOK] ioctl(fd=3, req=0x80086507 CREATE_JOB, arg=0x55c2950c30)
+[HOOK]   stack vaddr 0x21020000
+[HOOK]   hugepages 1
+[HOOK]   ELF section   0, start 0x20000000 size 18874368, type DATA
+ARM: args_addr (posix_memalign): 0x55c290f000
+DSP results: 0x2e80000 0x2ec0000 0x2e80400</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Три первые аргумента указывают на область памяти XYRAM (интерлив режим)</p>
+</li>
+<li>
+<p>Аргумент <code>out</code> отображен на адрес <code>0x00200000</code>&#8201;&#8212;&#8201;область внешней памяти DDR.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_мониторинг_событий_драйвера_elcore50_через_ftrace">12. Мониторинг событий драйвера elcore50 через ftrace</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>Профилирование драйвера elcore50 возможно с помощью механизма ядра Linux ftrace.</p>
+</li>
+<li>
+<p>Драйвер реализует логирование различных событий (tracepoints): <a href="https://dist.elvees.com/elcorecl/docs/latest/components/elcore50.html#id16" class="bare">https://dist.elvees.com/elcorecl/docs/latest/components/elcore50.html#id16</a></p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell"># Активируем мониторинг события elcore50_mmu_map
+$ echo 1 &gt; /sys/kernel/tracing/events/elcore50/elcore50_mmu_map/enable
+
+# Запускаем приложение
+$ ./ecl-example
+
+# Проверяем лог событий
+$ cat /sys/kernel/tracing/trace_pipe
+  ecl-example-1040    [003] ..... 14636.335187: elcore50_mmu_map: vaddr_mmu_dsp=20000000 size=1200000
+  kthread-(null)-186     [002] ..... 14636.337457: elcore50_mmu_map: vaddr_mmu_dsp=200000 size=1000</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_управдение_кеш_памятью_l2">13. Управдение кеш-памятью L2</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Модуль ядра <code>elcore50</code> имеет параметр <code>caches</code>&#8201;&#8212;&#8201;битовая маска, указывающая, какие из кэшей L1 или L2 должны быть включены или выключены. Значение 1&#8201;&#8212;&#8201;кэш включен, значение 0&#8201;&#8212;&#8201;кэш выключен:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Бит 0 управляет включением кэша L1.</p>
+</li>
+<li>
+<p>Бит 1 управляет включением кэша L2.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>При этом, если задание затребовало в качестве локальной памяти более 256 КБайт, кэш L2 выключается принудительно, так как физически L2-кэш и XYRAM&#8201;&#8212;&#8201;это одно устройство с общей памятью.</p>
+</div>
+<div class="paragraph">
+<p>По умолчанию все кэши включены.</p>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<div id="footer-text">
+Last updated 2026-11-27 18:09:04 +0700
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
+<script>
+if (!hljs.initHighlighting.called) {
+  hljs.initHighlighting.called = true
+  ;[].slice.call(document.querySelectorAll('pre.highlight > code[data-lang]')).forEach(function (el) { hljs.highlightBlock(el) })
+}
+</script>
+<script type="text/x-mathjax-config">
+MathJax.Hub.Config({
+  messageStyle: "none",
+  tex2jax: {
+    inlineMath: [["\\(", "\\)"]],
+    displayMath: [["\\[", "\\]"]],
+    ignoreClass: "nostem|nolatexmath"
+  },
+  asciimath2jax: {
+    delimiters: [["\\$", "\\$"]],
+    ignoreClass: "nostem|noasciimath"
+  },
+  TeX: { equationNumbers: { autoNumber: "none" } }
+})
+MathJax.Hub.Register.StartupHook("AsciiMath Jax Ready", function () {
+  MathJax.InputJax.AsciiMath.postfilterHooks.Add(function (data, node) {
+    if ((node = data.script.parentNode) && (node = node.parentNode) && node.classList.contains("stemblock")) {
+      data.math.root.display = "block"
+    }
+    return data
+  })
+})
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+</body>
+</html>
